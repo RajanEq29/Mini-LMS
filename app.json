@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Mini-LMS",
-    "slug": "Mini-LMS",
+    "slug": "mini-lm",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,6 +16,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.rajan.minilms",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -35,6 +36,12 @@
           "color": "#ffffff"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3fdd2090-0cf9-4315-88e2-63f734e011ca"
+      }
+    },
+    "owner": "rajaneqartis"
   }
 }

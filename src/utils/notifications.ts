@@ -1,9 +1,11 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
-        shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
         shouldPlaySound: true,
         shouldSetBadge: false,
     }),
@@ -30,21 +32,53 @@ export async function requestNotificationPermissions() {
     return finalStatus === 'granted';
 }
 
-let bookmarkNotified = false;
-
 export async function checkBookmarkThreshold(count: number) {
-    if (count >= 5 && !bookmarkNotified) {
+    if (count >= 5) {
+        const alreadyNotified = await AsyncStorage.getItem('bookmark_threshold_notified');
+        if (alreadyNotified === 'true') return;
+
         const hasPermission = await requestNotificationPermissions();
         if (hasPermission) {
-            bookmarkNotified = true;
+            await AsyncStorage.setItem('bookmark_threshold_notified', 'true');
             await Notifications.scheduleNotificationAsync({
                 content: {
                     title: "Achievement Unlocked! 🏆",
                     body: "You've bookmarked 5 courses. Ready to start learning?",
+                    sound: true,
+                    priority: Notifications.AndroidNotificationPriority.MAX,
                 },
-                trigger: null, // trigger immediately
+                trigger: null,
             });
         }
+    }
+}
+
+export async function sendEnrollmentNotification(courseTitle: string) {
+    const hasPermission = await requestNotificationPermissions();
+    if (hasPermission) {
+        await Notifications.scheduleNotificationAsync({
+            content: {
+                title: "Enrolled Successfully! 🎉",
+                body: `You are now enrolled in "${courseTitle}". Happy learning!`,
+                sound: true,
+                data: { courseTitle },
+            },
+            trigger: null,
+        });
+    }
+}
+
+export async function sendTestNotification() {
+    const hasPermission = await requestNotificationPermissions();
+    if (hasPermission) {
+        await Notifications.scheduleNotificationAsync({
+            content: {
+                title: "Test Notification 👋",
+                body: "If you see this, your notifications are working perfectly!",
+                sound: true,
+            },
+            trigger: null,
+        });
     }
 }
 

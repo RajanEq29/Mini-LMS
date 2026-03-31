@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, StatusBar, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity, ActivityIndicator, StatusBar, Dimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../../store/store';
 import { enrollInCourseThunk } from '../../store/authSlice';
@@ -44,12 +45,7 @@ export default function CourseDetailsScreen({ route, navigation }: any) {
                         style={styles.image}
                         resizeMode="cover"
                     />
-                    <TouchableOpacity
-                        style={styles.backButton}
-                        onPress={() => navigation.goBack()}
-                    >
-                        <Text style={styles.backIcon}>←</Text>
-                    </TouchableOpacity>
+
                 </View>
 
                 <View style={styles.contentCard}>

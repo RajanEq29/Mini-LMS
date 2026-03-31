@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image, Alert, ScrollView, TouchableOpacity, Platform, ActivityIndicator, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, Image, Alert, ScrollView, TouchableOpacity, Platform, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../../store/store';
 import { logout, updateProfileThunk } from '../../store/authSlice';
@@ -104,6 +105,14 @@ export default function ProfileScreen() {
                             <Text style={{ fontSize: 18 }}>🖼</Text>
                         </View>
                         <Text style={styles.menuText}>Change Avatar</Text>
+                        <Text style={styles.menuArrow}>→</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={styles.menuItem} onPress={() => require('../../utils/notifications').sendTestNotification()}>
+                        <View style={[styles.menuIconBox, { backgroundColor: '#fff7ed' }]}>
+                            <Text style={{ fontSize: 18 }}>🔔</Text>
+                        </View>
+                        <Text style={styles.menuText}>Test Notifications</Text>
                         <Text style={styles.menuArrow}>→</Text>
                     </TouchableOpacity>
 
