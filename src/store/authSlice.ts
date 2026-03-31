@@ -2,22 +2,7 @@ import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
 import * as SecureStore from 'expo-secure-store';
 import apiClient from '../api/axiosInstance';
 
-export interface User {
-    id: string;
-    username: string;
-    email: string;
-    avatar?: string;
-    progress?: number;
-    enrolledCount?: number;
-}
-
-interface AuthState {
-    user: User | null;
-    token: string | null;
-    loading: boolean;
-    error: string | null;
-    isInitialized: boolean;
-}
+import { User, AuthState } from '../types/auth';
 
 const initialState: AuthState = {
     user: null,
@@ -45,6 +30,39 @@ export const logout = createAsyncThunk('auth/logout', async () => {
     return null;
 });
 
+export const updateProfileThunk = createAsyncThunk(
+    'auth/updateProfile',
+    async (updates: Partial<User>, { getState }) => {
+        const state = getState() as any;
+        if (!state.auth.user) throw new Error('Not logged in');
+
+        const updatedUser = { ...state.auth.user, ...updates };
+
+
+        await SecureStore.setItemAsync('auth_user', JSON.stringify(updatedUser));
+
+
+        return updatedUser;
+    }
+);
+
+export const enrollInCourseThunk = createAsyncThunk(
+    'auth/enroll',
+    async (_, { getState }) => {
+        const state = getState() as any;
+        if (!state.auth.user) throw new Error('Not logged in');
+
+        const updatedUser = {
+            ...state.auth.user,
+            enrolledCount: (state.auth.user.enrolledCount || 0) + 1,
+            progress: Math.min((state.auth.user.progress || 0) + 5, 100)
+        };
+
+        await SecureStore.setItemAsync('auth_user', JSON.stringify(updatedUser));
+        return updatedUser;
+    }
+);
+
 const authSlice = createSlice({
     name: 'auth',
     initialState,
@@ -53,16 +71,11 @@ const authSlice = createSlice({
             state.user = action.payload.user;
             state.token = action.payload.token;
             state.error = null;
-            // Side effects like SecureStore.setItemAsync should be done in thunk or components
+
         },
         authFailed: (state, action: PayloadAction<string>) => {
             state.error = action.payload;
         },
-        updateProfilePicture: (state, action: PayloadAction<string>) => {
-            if (state.user) {
-                state.user.avatar = action.payload;
-            }
-        }
     },
     extraReducers: (builder) => {
         builder.addCase(initializeAuth.fulfilled, (state, action) => {
@@ -74,8 +87,14 @@ const authSlice = createSlice({
             state.token = null;
             state.user = null;
         });
+        builder.addCase(updateProfileThunk.fulfilled, (state, action) => {
+            state.user = action.payload;
+        });
+        builder.addCase(enrollInCourseThunk.fulfilled, (state, action) => {
+            state.user = action.payload;
+        });
     }
 });
 
-export const { loginSuccess, authFailed, updateProfilePicture } = authSlice.actions;
+export const { loginSuccess, authFailed } = authSlice.actions;
 export default authSlice.reducer;

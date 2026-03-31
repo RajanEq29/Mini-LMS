@@ -51,10 +51,10 @@ export async function checkBookmarkThreshold(count: number) {
 export async function scheduleInactivityReminder() {
     const hasPermission = await requestNotificationPermissions();
     if (hasPermission) {
-        // Cancel any existing previously scheduled reminder to reset timer
+
         await Notifications.cancelAllScheduledNotificationsAsync();
 
-        // Schedule new reminder for 24 hours from now
+
         await Notifications.scheduleNotificationAsync({
             content: {
                 title: "We miss you! 👋",

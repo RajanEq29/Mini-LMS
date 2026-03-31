@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 export default function App() {
   return (
     <ErrorBoundary>
-      <Provider store={store}>
+      <Provider store={store} >
         <SafeAreaProvider>
           <OfflineBanner />
           <AppNavigator />

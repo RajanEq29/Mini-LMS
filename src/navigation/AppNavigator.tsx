@@ -4,8 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../store/store';
-import { initializeAuth } from '../store/authSlice';
-import { View, ActivityIndicator } from 'react-native';
+import { initializeAuth, logout } from '../store/authSlice';
+import { View, ActivityIndicator, TouchableOpacity, Text } from 'react-native';
 import { scheduleInactivityReminder } from '../utils/notifications';
 
 // Import screens
@@ -33,12 +33,61 @@ const AuthStack = () => (
     </AuthStackList.Navigator>
 );
 
-const MainTabs = () => (
-    <Tab.Navigator>
-        <Tab.Screen name="Courses" component={CourseListScreen} />
-        <Tab.Screen name="Profile" component={ProfileScreen} />
-    </Tab.Navigator>
-);
+const LogoutButton = () => {
+    const dispatch = useDispatch<AppDispatch>();
+    return (
+        <TouchableOpacity
+            onPress={() => dispatch(logout())}
+            style={{ marginRight: 20, backgroundColor: '#f8f9fa', padding: 8, borderRadius: 12, borderWidth: 1, borderColor: '#eee' }}
+            activeOpacity={0.7}
+        >
+            <Text style={{ color: '#ff6b6b', fontWeight: '800', fontSize: 13 }}>Logout</Text>
+        </TouchableOpacity>
+    );
+};
+
+const MainTabs = () => {
+    const dispatch = useDispatch<AppDispatch>();
+    return (
+        <Tab.Navigator
+            screenOptions={{
+                tabBarStyle: {
+                    backgroundColor: '#fff',
+                    borderTopWidth: 0,
+                    elevation: 10,
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: -2 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 10,
+                    height: 60,
+                    paddingBottom: 10
+                },
+                tabBarActiveTintColor: '#3498db',
+                tabBarInactiveTintColor: '#bdc3c7',
+                tabBarLabelStyle: { fontWeight: '700', fontSize: 12 },
+                headerStyle: { backgroundColor: '#fff', elevation: 0, shadowOpacity: 0 },
+                headerTitleStyle: { fontWeight: '800', color: '#2c3e50', fontSize: 20 },
+            }}
+        >
+            <Tab.Screen
+                name="Courses"
+                component={CourseListScreen}
+                options={{
+                    tabBarIcon: ({ color }) => <Text style={{ fontSize: 24, color }}>📚</Text>,
+                    headerShown: false  // We use custom header in CourseLi
+                }}
+            />
+            <Tab.Screen
+                name="Profile"
+                component={ProfileScreen}
+                options={{
+                    tabBarIcon: ({ color }) => <Text style={{ fontSize: 24, color }}>👤</Text>,
+                    headerRight: () => <LogoutButton />
+                }}
+            />
+        </Tab.Navigator>
+    );
+};
 
 const AppStack = () => (
     <Stack.Navigator>

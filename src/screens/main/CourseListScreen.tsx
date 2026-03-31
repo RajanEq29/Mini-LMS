@@ -1,10 +1,8 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, TextInput, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { LegendList } from '@legendapp/list';
+import { View, Text, StyleSheet, TextInput, Image, TouchableOpacity, ActivityIndicator, SafeAreaView, StatusBar, FlatList } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../../store/store';
-import { fetchCatalog, toggleBookmark, loadBookmarks } from '../../store/courseSlice';
-import { Course } from '../../store/courseSlice';
+import { fetchCatalog, toggleBookmarkThunk, loadBookmarks, Course } from '../../store/courseSlice';
 import { checkBookmarkThreshold } from '../../utils/notifications';
 
 export default function CourseListScreen({ navigation }: any) {
@@ -12,6 +10,7 @@ export default function CourseListScreen({ navigation }: any) {
     const { courses, instructors, bookmarks, loading } = useSelector((state: RootState) => state.courses);
     const [search, setSearch] = useState('');
     const [refreshing, setRefreshing] = useState(false);
+    // console.log(courses);
 
     useEffect(() => {
         dispatch(loadBookmarks());
@@ -36,65 +35,105 @@ export default function CourseListScreen({ navigation }: any) {
     }, [search, courses]);
 
     const renderItem = useCallback(({ item }: { item: Course }) => {
-        const instructor = instructors.find(i => i.id === item.instructorId);
         const isBookmarked = bookmarks.includes(item.id);
 
         return (
             <TouchableOpacity
                 style={styles.card}
+                activeOpacity={0.9}
                 onPress={() => navigation.navigate('CourseDetails', { courseId: item.id })}
             >
-                <Image source={{ uri: item.thumbnail }} style={styles.thumbnail} />
+                <Image
+                    source={{
+                        uri: item.thumbnail || 'https://picsum.photos/400/300'
+                    }}
+                    style={styles.thumbnail}
+                    resizeMode="cover"
+                />
                 <View style={styles.content}>
+                    <View style={styles.categoryBadge}>
+                        <Text style={styles.categoryText}>{item.category || 'Course'}</Text>
+                    </View>
                     <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
-                    <Text style={styles.instructor}>Instructor: {instructor?.name || 'Unknown'}</Text>
-                    <Text style={styles.description} numberOfLines={2}>{item.description}</Text>
-                    <TouchableOpacity
-                        style={styles.bookmarkBtn}
-                        onPress={() => dispatch(toggleBookmark(item.id))}
-                    >
-                        <Text style={{ color: isBookmarked ? '#e74c3c' : '#7f8c8d', fontWeight: 'bold' }}>
-                            {isBookmarked ? '♥ Bookmarked' : '♡ Bookmark'}
-                        </Text>
-                    </TouchableOpacity>
+
+                    <View style={styles.metaRow}>
+                        <Text style={styles.price}>${item.price}</Text>
+                        <TouchableOpacity
+                            onPress={() => dispatch(toggleBookmarkThunk(item.id))}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        >
+                            <Text style={[styles.bookmarkIcon, { color: isBookmarked ? '#e74c3c' : '#bdc3c7' }]}>
+                                {isBookmarked ? '♥' : '♡'}
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
                 </View>
             </TouchableOpacity>
         );
-    }, [instructors, bookmarks, dispatch, navigation]);
+    }, [bookmarks, dispatch, navigation]);
 
     return (
-        <View style={styles.container}>
-            <TextInput
-                style={styles.searchInput}
-                placeholder="Search courses..."
-                value={search}
-                onChangeText={setSearch}
-            />
+        <SafeAreaView style={styles.container}>
+            <StatusBar barStyle="dark-content" />
+            <View style={styles.header}>
+                <Text style={styles.headerTitle}>Discover Courses</Text>
+                <View style={styles.searchContainer}>
+                    <Text style={styles.searchIcon}>🔍</Text>
+                    <TextInput
+                        style={styles.searchInput}
+                        placeholder="Search for anything..."
+                        value={search}
+                        onChangeText={setSearch}
+                        placeholderTextColor="#95a5a6"
+                    />
+                </View>
+            </View>
+
             {loading && !refreshing && courses.length === 0 ? (
-                <ActivityIndicator size="large" style={{ marginTop: 50 }} />
+                <View style={styles.centerContainer}>
+                    <ActivityIndicator size="large" color="#3498db" />
+                </View>
             ) : (
-                <LegendList
+                <FlatList
                     data={filteredCourses}
                     renderItem={renderItem}
-                    estimatedItemSize={120}
                     keyExtractor={(item) => item.id}
                     refreshing={refreshing}
                     onRefresh={onRefresh}
-                    contentContainerStyle={{ paddingBottom: 20 }}
+                    contentContainerStyle={styles.listContent}
+                    showsVerticalScrollIndicator={false}
                 />
             )}
-        </View>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#f0f0f0' },
-    searchInput: { margin: 10, padding: 12, backgroundColor: 'white', borderRadius: 8, borderWidth: 1, borderColor: '#ddd' },
-    card: { flexDirection: 'row', backgroundColor: 'white', marginHorizontal: 10, marginBottom: 10, borderRadius: 8, overflow: 'hidden', elevation: 2 },
-    thumbnail: { width: 100, height: 120, backgroundColor: '#eee' },
-    content: { flex: 1, padding: 10, justifyContent: 'space-between' },
-    title: { fontSize: 16, fontWeight: 'bold', color: '#2c3e50' },
-    instructor: { fontSize: 13, color: '#34495e', marginTop: 4 },
-    description: { fontSize: 12, color: '#7f8c8d', marginTop: 4 },
-    bookmarkBtn: { alignSelf: 'flex-end', marginTop: 5, padding: 5 }
+    container: { flex: 1, backgroundColor: '#f8f9fa' },
+    header: { padding: 20, backgroundColor: '#fff', borderBottomLeftRadius: 30, borderBottomRightRadius: 30, elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, marginBottom: 10 },
+    headerTitle: { fontSize: 28, fontWeight: '800', color: '#2c3e50', marginBottom: 15, marginTop: 20 },
+    searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f1f3f5', borderRadius: 15, paddingHorizontal: 15 },
+    searchIcon: { fontSize: 16, marginRight: 10 },
+    searchInput: { flex: 1, paddingVertical: 12, fontSize: 16, color: '#2c3e50' },
+    centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+    listContent: { padding: 20, paddingBottom: 40 },
+    card: {
+        backgroundColor: '#fff',
+        borderRadius: 20,
+        marginBottom: 20,
+        overflow: 'hidden',
+        elevation: 5,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+    },
+    thumbnail: { width: '100%', height: 180, backgroundColor: '#eee' },
+    content: { padding: 15 },
+    categoryBadge: { backgroundColor: '#e3f2fd', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, alignSelf: 'flex-start', marginBottom: 8 },
+    categoryText: { color: '#3498db', fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
+    title: { fontSize: 18, fontWeight: '700', color: '#2c3e50', marginBottom: 10, lineHeight: 24 },
+    metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 5 },
+    price: { fontSize: 20, fontWeight: '800', color: '#2ecc71' },
+    bookmarkIcon: { fontSize: 24 }
 });

@@ -63,13 +63,29 @@ export const fetchCatalog = createAsyncThunk('courses/fetchCatalog', async () =>
         title: p.title,
         description: p.description,
         price: p.price,
-        thumbnail: p.images[0] || 'https://via.placeholder.com/150',
-        instructorId: instructors[index % instructors.length].id, // assign random instructor
+        thumbnail: p.thumbnail || (p.images && p.images.length > 0 ? p.images[0] : 'https://via.placeholder.com/150'),
+        instructorId: instructors[index % instructors.length].id,
         category: p.category
     }));
 
     return { instructors, courses };
 });
+
+export const toggleBookmarkThunk = createAsyncThunk(
+    'courses/toggleBookmark',
+    async (courseId: string, { getState }) => {
+        const state = getState() as any;
+        const bookmarks = [...state.courses.bookmarks];
+        let newBookmarks;
+        if (bookmarks.includes(courseId)) {
+            newBookmarks = bookmarks.filter(id => id !== courseId);
+        } else {
+            newBookmarks = [...bookmarks, courseId];
+        }
+        await AsyncStorage.setItem('bookmarks', JSON.stringify(newBookmarks));
+        return newBookmarks;
+    }
+);
 
 const courseSlice = createSlice({
     name: 'courses',
@@ -103,9 +119,12 @@ const courseSlice = createSlice({
             })
             .addCase(loadBookmarks.fulfilled, (state, action) => {
                 state.bookmarks = action.payload;
+            })
+            .addCase(toggleBookmarkThunk.fulfilled, (state, action) => {
+                state.bookmarks = action.payload;
             });
     }
 });
 
-export const { toggleBookmark } = courseSlice.actions;
+export const { } = courseSlice.actions;
 export default courseSlice.reducer;
